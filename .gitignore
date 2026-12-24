@@ -1,5 +1,16 @@
+# Dependencies
 node_modules/
+
+# Build output
 dist/
+dist-ssr/
+
+# Environment variables (keep real keys out of git)
 .env
 .env.local
 .env.*.local
+
+# Logs & OS
+*.log
+.DS_Store
+Thumbs.db

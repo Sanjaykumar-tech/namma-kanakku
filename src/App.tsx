@@ -16,7 +16,7 @@ import { SettingsPage } from './pages/SettingsPage';
 function AppRoutes() {
   const { session } = useApp();
 
-  if (session.mode === 'unauthenticated') {
+  if (session.mode === 'unauthenticated' || session.needsFamilySetup) {
     return <LoginPage />;
   }
 

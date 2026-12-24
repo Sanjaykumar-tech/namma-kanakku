@@ -52,7 +52,7 @@ export function Layout() {
   const BannerIcon = bannerConfig.icon;
 
   return (
-    <div className="min-h-screen bg-[#F3F6FA] flex">
+    <div className="min-h-screen overflow-x-hidden bg-[#F3F6FA] flex">
       {/* Mobile backdrop */}
       {sidebarOpen && (
         <div
@@ -63,16 +63,22 @@ export function Layout() {
 
       {/* Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-72 flex-col bg-[#10243A] text-white transition-transform duration-200 lg:static lg:translate-x-0 no-print ${
-          sidebarOpen ? 'translate-x-0' : '-translate-x-full'
+        className={`fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] flex-col overflow-hidden bg-[#10243A] text-white transition-transform duration-200 lg:static lg:translate-x-0 lg:visible lg:pointer-events-auto no-print ${
+          sidebarOpen
+            ? 'translate-x-0 visible pointer-events-auto'
+            : '-translate-x-full invisible pointer-events-none'
         }`}
+        aria-hidden={!sidebarOpen ? undefined : false}
       >
-        <div className="flex items-center justify-between border-b border-white/10 px-4 py-4">
-          <Logo dark />
+        <div className="flex items-center justify-between gap-2 border-b border-white/10 px-4 py-4">
+          <div className="min-w-0 flex-1 overflow-hidden">
+            <Logo dark />
+          </div>
           <button
             type="button"
             onClick={() => setSidebarOpen(false)}
-            className="rounded-lg p-1 text-slate-300 hover:bg-white/10 lg:hidden"
+            className="shrink-0 rounded-lg p-1.5 text-slate-300 hover:bg-white/10 lg:hidden"
+            aria-label="Close menu"
           >
             <X className="h-5 w-5" />
           </button>
@@ -136,17 +142,17 @@ export function Layout() {
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Top Header */}
         <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-2 border-b border-slate-200 bg-white/95 px-4 backdrop-blur no-print lg:px-6">
-          <div className="flex items-center gap-3 min-w-0">
+          <div className="flex items-center gap-2.5 min-w-0">
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
-              className="rounded-xl border border-slate-200 p-2 text-[#10243A] hover:bg-slate-50 lg:hidden"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-[#10243A] hover:bg-slate-50 active:scale-95 lg:hidden"
               aria-label="Open menu"
             >
               <Menu className="h-5 w-5" />
             </button>
-            <div className="lg:hidden">
-              <span className="text-sm font-extrabold text-[#10243A]">{t('brand')}</span>
+            <div className="min-w-0 lg:hidden">
+              <span className="block truncate text-sm font-extrabold text-[#10243A]">{t('brand')}</span>
             </div>
             <div className="hidden lg:block">
               <span className="text-xs font-medium text-slate-500">{t('tagline')}</span>

@@ -5,7 +5,7 @@ interface LogoProps {
 
 export function Logo({ compact = false, dark = false }: LogoProps) {
   return (
-    <div className="flex items-center gap-2.5 select-none">
+    <div className="flex min-w-0 items-center gap-2.5 overflow-hidden select-none">
       {/* Tamil-inspired ledger book + Rupee symbol */}
       <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#087F8C] to-[#0A5A63] shadow-sm ring-1 ring-white/20">
         <svg viewBox="0 0 36 36" className="h-6 w-6" fill="none" aria-hidden="true">

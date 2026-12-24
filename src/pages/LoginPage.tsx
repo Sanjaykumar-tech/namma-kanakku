@@ -4,24 +4,61 @@ import { Logo } from '../components/Logo';
 import { useApp } from '../context/AppContext';
 
 export function LoginPage() {
-  const { lang, setLang, t, isSupabaseReady, enterDemoMode, startLocalWorkspace, signInWithSupabase, signUpWithSupabase } = useApp();
-  const [tab, setTab] = useState<'login' | 'signup' | 'local'>('login');
+  const {
+    lang,
+    setLang,
+    t,
+    session,
+    isSupabaseReady,
+    enterDemoMode,
+    startLocalWorkspace,
+    signInWithSupabase,
+    signUpWithSupabase,
+    sendPasswordReset,
+    createCloudFamily,
+    joinCloudFamily,
+    signOut,
+  } = useApp();
+  const [tab, setTab] = useState<'login' | 'signup' | 'forgot' | 'local'>('login');
+  const [setupMode, setSetupMode] = useState<'create' | 'join'>('create');
+  const [inviteCode, setInviteCode] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [fullName, setFullName] = useState('');
+  const [fullName, setFullName] = useState(session.userName !== 'User' ? session.userName : '');
   const [familyName, setFamilyName] = useState('');
   const [vehicleNumber, setVehicleNumber] = useState('TN ');
   const [error, setError] = useState('');
+  const [info, setInfo] = useState('');
   const [loading, setLoading] = useState(false);
 
   const handleSupabaseSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    setInfo('');
     setLoading(true);
+    if (tab === 'forgot') {
+      const res = await sendPasswordReset(email);
+      setLoading(false);
+      if (res.error) setError(res.error);
+      else setInfo('Password reset link sent to your email.');
+      return;
+    }
     const res =
       tab === 'login'
         ? await signInWithSupabase(email, password)
         : await signUpWithSupabase(email, password, fullName);
+    setLoading(false);
+    if (res.error) setError(res.error);
+  };
+
+  const handleCloudFamilySetup = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+    setLoading(true);
+    const res =
+      setupMode === 'create'
+        ? await createCloudFamily(familyName.trim(), vehicleNumber.trim() || 'TN 00 AA 0000', 'Own Lorry', fullName.trim() || session.userName)
+        : await joinCloudFamily(inviteCode.trim(), fullName.trim() || session.userName);
     setLoading(false);
     if (res.error) setError(res.error);
   };
@@ -83,10 +120,70 @@ export function LoginPage() {
 
           {/* Right Card */}
           <div className="rounded-3xl bg-white p-6 shadow-2xl sm:p-8">
+            {session.needsFamilySetup ? (
+              <div className="space-y-4">
+                <h2 className="text-lg font-extrabold text-[#10243A]">
+                  {lang === 'ta' ? 'குடும்ப கணக்கை அமைக்கவும்' : 'Set Up Your Family Workspace'}
+                </h2>
+                {session.cloudError && (
+                  <div className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900">
+                    <strong>Database setup needed:</strong> {session.cloudError}
+                    <br />
+                    Run migrations <code>001</code>, <code>002</code>, <code>003</code> and <code>seed_categories.sql</code> in Supabase SQL Editor, then refresh.
+                  </div>
+                )}
+                {error && (
+                  <div className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-700">{error}</div>
+                )}
+                <div className="flex gap-1.5 rounded-2xl bg-[#F3F6FA] p-1">
+                  <button type="button" onClick={() => setSetupMode('create')} className={`flex-1 rounded-xl py-2 text-xs font-bold ${setupMode === 'create' ? 'bg-white text-[#10243A] shadow-xs' : 'text-slate-500'}`}>
+                    Create Family
+                  </button>
+                  <button type="button" onClick={() => setSetupMode('join')} className={`flex-1 rounded-xl py-2 text-xs font-bold ${setupMode === 'join' ? 'bg-white text-[#10243A] shadow-xs' : 'text-slate-500'}`}>
+                    Join with Code
+                  </button>
+                </div>
+                <form onSubmit={handleCloudFamilySetup} className="space-y-3">
+                  <div>
+                    <label className="text-xs font-semibold text-slate-600">Your Name</label>
+                    <input type="text" required value={fullName} onChange={(e) => setFullName(e.target.value)} className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" placeholder="e.g. Murugan" />
+                  </div>
+                  {setupMode === 'create' ? (
+                    <>
+                      <div>
+                        <label className="text-xs font-semibold text-slate-600">Family Name</label>
+                        <input type="text" required value={familyName} onChange={(e) => setFamilyName(e.target.value)} className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" placeholder="e.g. Murugan Family" />
+                      </div>
+                      <div>
+                        <label className="text-xs font-semibold text-slate-600">Lorry Number</label>
+                        <input type="text" value={vehicleNumber} onChange={(e) => setVehicleNumber(e.target.value)} className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm uppercase" placeholder="TN 38 BQ 4578" />
+                      </div>
+                    </>
+                  ) : (
+                    <div>
+                      <label className="text-xs font-semibold text-slate-600">Family Invite Code</label>
+                      <input type="text" required value={inviteCode} onChange={(e) => setInviteCode(e.target.value)} className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm uppercase" placeholder="NK-XXXXXX" />
+                    </div>
+                  )}
+                  <button type="submit" disabled={loading} className="w-full rounded-xl bg-[#087F8C] py-3 text-sm font-bold text-white hover:bg-[#06636D] disabled:opacity-50">
+                    {loading ? '...' : setupMode === 'create' ? 'Create Cloud Family' : 'Join Family'}
+                  </button>
+                </form>
+                <div className="flex items-center justify-between pt-2 text-xs">
+                  <button type="button" onClick={enterDemoMode} className="font-bold text-[#087F8C] hover:underline">
+                    Explore Demo Mode
+                  </button>
+                  <button type="button" onClick={signOut} className="font-semibold text-slate-500 hover:underline">
+                    Sign Out
+                  </button>
+                </div>
+              </div>
+            ) : (
+            <>
             <div className="mb-5 flex gap-1.5 rounded-2xl bg-[#F3F6FA] p-1">
               <button
                 type="button"
-                onClick={() => { setTab('login'); setError(''); }}
+                onClick={() => { setTab('login'); setError(''); setInfo(''); }}
                 className={`flex-1 rounded-xl py-2 text-xs font-bold transition ${
                   tab === 'login' ? 'bg-white text-[#10243A] shadow-xs' : 'text-slate-500'
                 }`}
@@ -95,7 +192,7 @@ export function LoginPage() {
               </button>
               <button
                 type="button"
-                onClick={() => { setTab('signup'); setError(''); }}
+                onClick={() => { setTab('signup'); setError(''); setInfo(''); }}
                 className={`flex-1 rounded-xl py-2 text-xs font-bold transition ${
                   tab === 'signup' ? 'bg-white text-[#10243A] shadow-xs' : 'text-slate-500'
                 }`}
@@ -104,7 +201,7 @@ export function LoginPage() {
               </button>
               <button
                 type="button"
-                onClick={() => { setTab('local'); setError(''); }}
+                onClick={() => { setTab('local'); setError(''); setInfo(''); }}
                 className={`flex-1 rounded-xl py-2 text-xs font-bold transition ${
                   tab === 'local' ? 'bg-white text-[#10243A] shadow-xs' : 'text-slate-500'
                 }`}
@@ -118,8 +215,13 @@ export function LoginPage() {
                 {error}
               </div>
             )}
+            {info && (
+              <div className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-700">
+                {info}
+              </div>
+            )}
 
-            {(tab === 'login' || tab === 'signup') && (
+            {(tab === 'login' || tab === 'signup' || tab === 'forgot') && (
               <form onSubmit={handleSupabaseSubmit} className="space-y-3.5">
                 {!isSupabaseReady && (
                   <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
@@ -152,26 +254,46 @@ export function LoginPage() {
                     placeholder="family@example.com"
                   />
                 </div>
-                <div>
-                  <label className="text-xs font-semibold text-slate-600">Password</label>
-                  <input
-                    type="password"
-                    required
-                    minLength={6}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#087F8C] focus:outline-none"
-                    placeholder="••••••••"
-                  />
-                </div>
+                {tab !== 'forgot' && (
+                  <div>
+                    <div className="flex items-center justify-between">
+                      <label className="text-xs font-semibold text-slate-600">Password</label>
+                      {tab === 'login' && (
+                        <button type="button" onClick={() => setTab('forgot')} className="text-[11px] font-semibold text-[#087F8C] hover:underline">
+                          Forgot password?
+                        </button>
+                      )}
+                    </div>
+                    <input
+                      type="password"
+                      required
+                      minLength={6}
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#087F8C] focus:outline-none"
+                      placeholder="••••••••"
+                    />
+                  </div>
+                )}
                 <button
                   type="submit"
                   disabled={loading || !isSupabaseReady}
                   className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#10243A] py-3 text-sm font-bold text-white transition hover:bg-[#1A3654] disabled:opacity-50"
                 >
-                  {loading ? '...' : tab === 'login' ? (lang === 'ta' ? 'உள்நுழைக' : 'Sign In') : (lang === 'ta' ? 'கணக்கு தொடங்கு' : 'Create Account')}
+                  {loading
+                    ? '...'
+                    : tab === 'forgot'
+                      ? 'Send Reset Link'
+                      : tab === 'login'
+                        ? lang === 'ta' ? 'உள்நுழைக' : 'Sign In'
+                        : lang === 'ta' ? 'கணக்கு தொடங்கு' : 'Create Account'}
                   <ArrowRight className="h-4 w-4" />
                 </button>
+                {tab === 'forgot' && (
+                  <button type="button" onClick={() => setTab('login')} className="w-full text-center text-xs font-semibold text-slate-500 hover:underline">
+                    ← Back to login
+                  </button>
+                )}
               </form>
             )}
 
@@ -242,6 +364,8 @@ export function LoginPage() {
             <p className="mt-4 text-center text-[11px] text-slate-400">
               {t('tagline')}
             </p>
+            </>
+            )}
           </div>
         </div>
       </div>

@@ -121,6 +121,20 @@ export function SettingsPage() {
           <p className="text-xs text-slate-500">
             Active Mode: <strong className="uppercase text-[#10243A]">{session.mode}</strong>. All cloud tables enforce Supabase Row Level Security (RLS) so each family's data is strictly isolated.
           </p>
+          {session.inviteCode && (
+            <div className="flex items-center justify-between rounded-xl border border-[#087F8C]/30 bg-[#E6F4F5] px-3.5 py-2.5 text-xs">
+              <span>
+                Family Invite Code: <strong className="font-mono text-sm text-[#10243A]">{session.inviteCode}</strong>
+              </span>
+              <button
+                type="button"
+                onClick={() => navigator.clipboard?.writeText(session.inviteCode ?? '')}
+                className="rounded-lg bg-[#087F8C] px-2.5 py-1 text-[11px] font-bold text-white"
+              >
+                Copy
+              </button>
+            </div>
+          )}
           <div className="flex flex-wrap gap-2">
             <button type="button" onClick={downloadBackup} className="inline-flex items-center gap-1.5 rounded-xl bg-[#087F8C] px-4 py-2 text-xs font-bold text-white">
               <Download className="h-3.5 w-3.5" /> Export JSON Backup
