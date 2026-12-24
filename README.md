@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # NAMMA KANAKKU (நம்ம கணக்கு)
 
 **நம்ம குடும்பம் • நம்ம தொழில் • நம்ம கணக்கு**  
@@ -101,3 +102,7 @@ npm run build
 1. Import repository in [Netlify](https://netlify.com).
 2. Build command: `npm run build`, Publish directory: `dist`.
 3. Add the same `VITE_*` environment variables and deploy.
+=======
+# namma-kanakku
+Family Finance &amp; Own Lorry Business Management Web App
+>>>>>>> 55e85e38e406d018cc1d84de5a33f8768bb47920
