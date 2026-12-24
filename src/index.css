@@ -1,0 +1,61 @@
+@import "tailwindcss";
+
+@theme {
+  --color-navy: #10243A;
+  --color-navy-light: #1A3654;
+  --color-teal: #087F8C;
+  --color-teal-dark: #06636D;
+  --color-teal-light: #E6F4F5;
+  --color-surface: #F3F6FA;
+  --color-income: #0F8A5F;
+  --color-income-bg: #E8F7F0;
+  --color-expense: #C93B3B;
+  --color-expense-bg: #FCEEEE;
+  --font-sans: "Inter", "Noto Sans Tamil", system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background-color: #F3F6FA;
+    color: #10243A;
+    margin: 0;
+  }
+
+  /* Better tabular numbers for accounting ledgers */
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Smooth custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94A3B8;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #FFFFFF !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+}
